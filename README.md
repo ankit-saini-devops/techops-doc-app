@@ -90,7 +90,7 @@ Login and capture the token:
 ```bash
 TOKEN=$(curl -sS -X POST http://localhost:3000/api/auth/login \
   -H 'Content-Type: application/json' \
-  -d '{"email":"admin@example.com","password":"Admin@12345"}' | node -pe 'JSON.parse(fs.readFileSync(0,"utf8")).accessToken')
+  -d '{"email":"admin@example.com","password":"Admin@12345"}' | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).accessToken))')
 ```
 
 Use it to call protected endpoints:
@@ -182,11 +182,11 @@ Paste the generated value as JWT_SECRET. For this same-server Nginx setup, leave
 
 ```bash
 chmod 600 .env
-npm ci
+npm install
 npm run seed
 ```
 
-The first npm install creates package-lock.json. Keep that lockfile in Git for repeatable deployments; if it is not present yet, run `npm install` once instead of `npm ci`.
+The first npm install creates package-lock.json. Keep that lockfile in Git for repeatable deployments; if it is not present yet, run `npm install` once instead of `npm install`.
 
 Start under PM2:
 
@@ -234,8 +234,8 @@ Browse to `http://EC2_PUBLIC_IP`. For a production hostname, set `server_name` t
 ```bash
 cd /opt/techops-portal
 git pull --ff-only
-cd backend && npm ci
-cd ../frontend && npm ci && npm run build
+cd backend && npm install
+cd ../frontend && npm install && npm run build
 sudo rsync -a --delete dist/ /var/www/techops-portal/
 pm2 restart techops-portal-api
 sudo nginx -t && sudo systemctl reload nginx
