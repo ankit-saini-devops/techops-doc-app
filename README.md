@@ -255,3 +255,37 @@ If package-lock.json is not committed yet, use npm install until the lockfiles h
 ## Security and production notes
 
 This is a training demo, not a fully hardened production identity platform. Before production use: replace demo credentials, use HTTPS, store secrets outside Git with restrictive permissions or a secret manager, add rate limiting and audit logging, implement account lifecycle/password reset and token revocation, validate all input, configure backups and restore tests for SQLite, and establish patching/monitoring. Browser localStorage is used for this demo's access token; evaluate an HttpOnly Secure SameSite cookie design for a real application. Never expose port 3000 to the internet.
+
+
+## Optional OneDrive links on documentation records
+
+Administrators can now paste an optional OneDrive or SharePoint sharing URL when creating or editing a documentation record. The URL is stored in the SQLite `docs.onedrive_url` column, returned by `GET /api/docs` and `GET /api/docs/:id`, and shown as an **Open OneDrive file or folder** link in the portal.
+
+The API accepts the optional `onedrive_url` field on `POST /api/docs` and `PUT /api/docs/:id`. It must be a valid HTTP or HTTPS URL no longer than 2048 characters. Send `null` or an empty string to clear it. Example request body:
+
+```json
+{
+  "title": "Linux server troubleshooting",
+  "category": "Linux",
+  "content": "Operational notes and commands...",
+  "onedrive_url": "https://1drv.ms/..."
+}
+```
+
+**Important:** this first iteration saves and opens the sharing link; it does not download, preview, index, or read the OneDrive file inside the portal. Anyone opening the link must already have permission in Microsoft OneDrive/SharePoint. Do not paste links that grant broad public access unless that is intentional.
+
+### Deploy this update to the existing EC2 instance
+
+The SQLite startup migration adds `docs.onedrive_url` to an existing database without dropping existing documentation. After pulling the latest code, restart the backend and rebuild the frontend:
+
+```bash
+cd /opt/techops-portal
+git pull --ff-only
+cd backend && npm install
+cd ../frontend && npm install && npm run build
+sudo rsync -a --delete dist/ /var/www/techops-portal/
+pm2 restart techops-portal-api
+pm2 logs techops-portal-api --lines 30
+```
+
+The database migration runs when the backend starts. Check the backend logs for any migration error before testing the form.
