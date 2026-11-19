@@ -1,0 +1,1 @@
+module.exports={apps:[{name:"techops-portal-api",script:"src/server.js",cwd:"/opt/techops-portal/backend",instances:1,exec_mode:"fork",autorestart:true,max_memory_restart:"300M",env:{NODE_ENV:"production"}}]};

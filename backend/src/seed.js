@@ -1,0 +1,5 @@
+require("dotenv").config();
+const bcrypt=require("bcryptjs");
+const db=require("./db");
+const adminHash=bcrypt.hashSync("Admin@12345",12),userHash=bcrypt.hashSync("User@12345",12);
+db.serialize(()=>{const s=db.prepare("INSERT OR IGNORE INTO users(name,email,password_hash,role) VALUES(?,?,?,?)");s.run("Portal Admin","admin@example.com",adminHash,"admin");s.run("Demo User","user@example.com",userHash,"user");s.finalize();db.get("SELECT COUNT(*) count FROM docs",(e,row)=>{if(!e&&row.count===0){const d=db.prepare("INSERT INTO docs(title,category,content,created_by) VALUES(?,?,?,1)");d.run("Linux server health check","Linux","Use df -h for disk, free -h for memory, uptime for load, and systemctl --failed for failed services.");d.run("Nginx reverse proxy","Web","Nginx serves the React build and proxies /api to Node on 127.0.0.1:3000.");d.run("Kubernetes pod triage","Kubernetes","Use kubectl get pods -A, kubectl describe pod, kubectl logs, and inspect events and service endpoints.");d.finalize();}console.log("Seed complete: admin@example.com / Admin@12345; user@example.com / User@12345");db.close();});});
