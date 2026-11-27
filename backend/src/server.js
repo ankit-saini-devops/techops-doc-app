@@ -3,6 +3,10 @@ const express = require("express"), cors = require("cors"), helmet = require("he
 const bcrypt = require("bcryptjs"), jwt = require("jsonwebtoken"), db = require("./db");
 const app = express(), PORT = Number(process.env.PORT || 3000);
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) { console.error("Set JWT_SECRET to a random string of at least 32 characters"); process.exit(1); }
+app.use((req, res, next) => {
+    console.log(`[REQUEST] ${req.method} ${req.originalUrl}`);
+    next();
+});
 app.use(helmet());
 app.use(cors({origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(",") : true}));
 app.use(express.json({limit:"1mb"}));
@@ -22,4 +26,4 @@ app.post("/api/docs",auth,admin,async(req,res)=>{const {title,category,content,o
 app.put("/api/docs/:id",auth,admin,async(req,res)=>{const {title,category,content,onedrive_url}=req.body;if(!title||!category||!content)return res.status(400).json({message:"Title, category and content are required"});if(onedrive_url){try{const link=new URL(onedrive_url);if(!["http:","https:"].includes(link.protocol)||onedrive_url.length>2048)return res.status(400).json({message:"OneDrive link must be a valid HTTP or HTTPS URL (maximum 2048 characters)"});}catch{return res.status(400).json({message:"OneDrive link must be a valid HTTP or HTTPS URL (maximum 2048 characters)"});}}try{const r=await run("UPDATE docs SET title=?,category=?,content=?,onedrive_url=?,updated_at=CURRENT_TIMESTAMP WHERE id=?",[title.trim(),category.trim(),content.trim(),onedrive_url?.trim()||null,req.params.id]);if(!r.changes)return res.status(404).json({message:"Document not found"});res.json(await get("SELECT * FROM docs WHERE id=?",[req.params.id]));}catch{res.status(500).json({message:"Unable to update document"});}});
 app.delete("/api/docs/:id",auth,admin,async(req,res)=>{try{const r=await run("DELETE FROM docs WHERE id=?",[req.params.id]);if(!r.changes)return res.status(404).json({message:"Document not found"});res.json({message:"Document deleted"});}catch{res.status(500).json({message:"Unable to delete document"});}});
 app.use((err,req,res,next)=>{console.error(err);res.status(500).json({message:"Internal server error"});});
-app.listen(PORT,"127.0.0.1",()=>console.log("API listening on 127.0.0.1:"+PORT));
+app.listen(PORT, process.env.HOST || "127.0.0.1");
