@@ -8,7 +8,7 @@ services:
     networks:
       - techops-network
     env_file:
-      - .env  
+      - .env/backend
 
   frontend:
     image: mrdoc/myapp-frontend:v1
