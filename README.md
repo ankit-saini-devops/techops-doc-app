@@ -7,7 +7,7 @@ A learning-oriented full-stack portal: React + Vite frontend, Node.js/Express RE
 
 ## Architecture
 
-```text
+text
 Browser
   | HTTP :80 / HTTPS :443
   v
