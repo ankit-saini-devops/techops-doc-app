@@ -1,0 +1,25 @@
+services:
+  backend:
+    image: mrdoc/myapp-backend:v1
+    container_name: backend
+    restart: unless-stopped
+    expose:
+      - "3000"
+    networks:
+      - techops-network
+
+  frontend:
+    image: mrdoc/myapp-frontend:v1
+    container_name: frontend
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+    networks:
+      - techops-network
+
+networks:
+  techops-network:
+    name: techops-network
+    driver: bridge
