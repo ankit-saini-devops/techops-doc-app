@@ -1,6 +1,6 @@
 services:
   backend:
-    image: mrdoc294/backend:v1
+    image: mrdoc294/backend:v2
     container_name: backend
     restart: unless-stopped
     expose:
@@ -11,7 +11,7 @@ services:
       - backend/.env.example
 
   frontend:
-    image: mrdoc294/frontend:v1
+    image: mrdoc294/frontend:v2
     container_name: frontend
     restart: unless-stopped
     ports:
